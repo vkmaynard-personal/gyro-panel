@@ -43,11 +43,6 @@
 <main>
 <h1>Autopilot setup</h1>
 <div class="sub">Once for each phone. On the ground, autopilot <b>disengaged</b>.</div>
-<p id="nobt">This browser cannot use Bluetooth from a web page.<br>
-    <button id="copy" type="button" class="chrome">COPY THIS ADDRESS</button>
-    <span id="copied"></span>
-    Then open <b>Chrome</b> (Android) or <b>Bluefy &ndash; Web BLE Browser</b>
-    (iPhone, from the App Store) and paste the copied address into its address bar.</p>
 
 <section>
   <h2><span class="n">1</span>iFly GPS NAV link</h2>
@@ -72,12 +67,17 @@
   <p><small><b>One phone per autopilot.</b> To move the panel to a different
     phone, reset the autopilot first, parked and disengaged: the kill switch
     off and on 3 times within 5 seconds. That forgets the old phone.</small></p>
+  <p id="nobt">This browser cannot use Bluetooth from a web page.<br>
+    <button id="copy" type="button" class="chrome">COPY THIS ADDRESS</button>
+    <span id="copied"></span>
+    Then open <b>Chrome</b> (Android) or <b>Bluefy &ndash; Web BLE Browser</b>
+    (iPhone, from the App Store) and paste the copied address into its address bar.</p>
   <button id="go" type="button">CONNECT</button>
   <div id="msg"></div>
-  <p><small>This page then turns into the panel and stays on the phone: it
+  <p id="after"><small>This page then turns into the panel and stays on the phone: it
     opens with no internet, and the autopilot keeps it up to date. After:
     Chrome's &#8942; menu &rarr; <b>Add to Home screen</b> (or <b>Install</b>) &rarr; <b>Create shortcut</b>.</small></p>
-  <p><small style="color:#555">Setup page 9 Dec 2026 D</small></p>
+  <p><small style="color:#555">Setup page 9 Dec 2026 E</small></p>
 </section>
 </main>
 <script>
@@ -113,11 +113,12 @@ function copyAddress() {
   else show();
 }
 document.getElementById("copy").addEventListener("click", copyAddress);
-function noBluetooth() {       // the note is at the top (Victor, 9 Dec: "show that up front")
+function noBluetooth() {       // the note in CONNECT's place, in section 2 (Victor, 9 Dec)
   const n = document.getElementById("nobt");
   n.style.display = "block";
-  n.scrollIntoView();
+  n.scrollIntoView({block: "center"});
   go.style.display = "none";
+  document.getElementById("after").style.display = "none";   // not true in this browser
 }
 // Brave has the Bluetooth call but never shows the device list (Victor,
 // 9 Dec: "nothing happens", even with its data cleared): the note at once.
