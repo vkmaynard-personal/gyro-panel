@@ -1,8 +1,12 @@
 <!doctype html>
-<!-- The Autogyropilot phone panel's loader (8 Dec 2026). Opened once from
-     the internet; it gets the real panel from the autopilot over Bluetooth,
+<!-- The Autogyropilot phone setup (8 Dec 2026), opened once from the
+     internet. First the iFly NAV link, then the panel last (Victor, 8 Dec:
+     "doing the Bluetooth nav first and then the panel next ... the last
+     thing you do is connect up the panel and it turns into the panel
+     page"): CONNECT gets the real panel from the autopilot over Bluetooth,
      keeps it on the phone (sw.js) and reloads into it. From then on the
-     panel opens with no internet and the autopilot updates it itself.
+     panel opens with no internet and the autopilot updates it itself. The
+     NAV PIN is on the box label, not here (Victor: "PIN on the box label").
      Copyright (c) 2026 Victor Maynard. All rights reserved. [Opus 5.5 Extra] -->
 <html>
 <head>
@@ -14,35 +18,56 @@
 <link rel="apple-touch-icon" href="icon.png">
 <style>
   html, body { margin: 0; background: #000; color: #e8e8ee; font: 18px sans-serif; }
-  main { max-width: 34em; margin: 0 auto; padding: 16px 6%; }
-  h1 { font-size: 26px; margin: 8px 0 2px; }
-  h2 { font-size: 17px; font-weight: normal; color: #9a9aa4; margin: 0 0 14px; }
-  ol { padding-left: 1.4em; line-height: 1.45; }
+  main { max-width: 34em; margin: 0 auto; padding: 14px 5%; }
+  h1 { font-size: 26px; margin: 8px 0 4px; }
+  .sub { color: #9a9aa4; margin-bottom: 14px; }
+  section { border: 1px solid #3a3a44; border-radius: 8px; padding: 4px 14px 10px; margin: 12px 0; }
+  h2 { font-size: 21px; margin: 12px 0 6px; }
+  .n { display: inline-block; width: 1.5em; height: 1.5em; line-height: 1.5em; margin-right: 8px;
+       border-radius: 50%; background: #e8e8ee; color: #000; text-align: center; font-size: 17px; }
+  ol { padding-left: 1.4em; line-height: 1.45; margin: 6px 0; }
   li { margin-bottom: 6px; }
-  button { display: block; width: 100%; margin: 18px 0 10px; padding: 16px; border: 0;
+  button { display: block; width: 100%; margin: 14px 0 10px; padding: 16px; border: 0;
            border-radius: 8px; background: #00e06a; color: #000; font: bold 24px sans-serif; }
   button:disabled { background: #3a3a44; color: #9a9aa4; }
-  #msg { min-height: 2.6em; color: #ffb400; font-weight: bold; }
+  #msg { min-height: 1.3em; color: #ffb400; font-weight: bold; }
   small { color: #9a9aa4; }
   #nobt { display: none; color: #ffb400; font-weight: bold; }
 </style>
 </head>
 <body>
 <main>
-<h1>Autogyropilot panel</h1>
-<h2>First time on this phone</h2>
-<ol>
-  <li>On the ground, autopilot <b>disengaged</b>.</li>
-  <li>A new phone: <b>TURN THE AUTOPILOT OFF AND ON</b>.</li>
-  <li>Within 2 minutes: tap <b>CONNECT</b>, pick <b>GYRO-AP-PANEL</b>, tap <b>Pair</b>.</li>
-</ol>
-<p id="nobt">This browser cannot use Bluetooth from a web page.<br>
-  Android: open this page in Chrome.<br>iPhone: open it in the Bluefy browser (App Store).</p>
-<button id="go" type="button">CONNECT</button>
-<div id="msg"></div>
-<p><small>The panel then comes from the autopilot and stays on this phone:
-  it opens with no internet, and the autopilot keeps it up to date.
-  To put it on the home screen: Chrome's &#8942; menu, Add to Home screen.</small></p>
+<h1>Autogyropilot setup</h1>
+<div class="sub">Once for each phone. On the ground, autopilot <b>disengaged</b>.</div>
+
+<section>
+  <h2><span class="n">1</span>iFly GPS NAV link</h2>
+  <ol>
+    <li>Phone Settings &rarr; Bluetooth &rarr; pair <b>GYRO-AP-NAV</b>.
+      PIN: on the label on the autopilot box.</li>
+    <li>In iFly GPS: Bluetooth RS232 &rarr; <b>GYRO-AP-NAV</b>, sentences
+      <b>RMC, GGA and APB</b>.</li>
+    <li>Settings &rarr; Apps &rarr; iFly GPS &rarr; Battery &rarr; <b>Unrestricted</b>.</li>
+  </ol>
+</section>
+
+<section>
+  <h2><span class="n">2</span>The panel &ndash; last</h2>
+  <ol>
+    <li>A new phone: <b>TURN THE AUTOPILOT OFF AND ON</b>, wait 20 seconds.</li>
+    <li>Within 2 minutes: tap <b>CONNECT</b>, pick <b>GYRO-AP-PANEL</b>, tap <b>Pair</b>.</li>
+  </ol>
+  <p><small><b>One phone per autopilot.</b> To move the panel to a different
+    phone, reset the autopilot first, parked and disengaged: the kill switch
+    off and on 3 times within 5 seconds. That forgets the old phone.</small></p>
+  <p id="nobt">This browser cannot use Bluetooth from a web page.<br>
+    Android: open this page in Chrome.<br>iPhone: open it in the Bluefy browser (App Store).</p>
+  <button id="go" type="button">CONNECT</button>
+  <div id="msg"></div>
+  <p><small>This page then turns into the panel and stays on the phone: it
+    opens with no internet, and the autopilot keeps it up to date. After:
+    Chrome's &#8942; menu, Add to Home screen.</small></p>
+</section>
 </main>
 <script>
 "use strict";
@@ -103,7 +128,8 @@ go.addEventListener("click", async () => {
     }
     ask();
   } catch (e) {
-    say("Could not connect. TURN THE AUTOPILOT OFF AND ON, then tap CONNECT within 2 minutes.");
+    say("Could not connect. TURN THE AUTOPILOT OFF AND ON, wait 20 seconds, then tap CONNECT. " +
+        "If another phone has this autopilot, reset it first (above).");
     go.disabled = false;
   }
 });
