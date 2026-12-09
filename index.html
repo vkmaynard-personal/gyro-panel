@@ -33,8 +33,10 @@
   #msg { min-height: 1.3em; color: #ffb400; font-weight: bold; }
   small { color: #9a9aa4; }
   #nobt { display: none; color: #ffb400; font-weight: bold; }
-  a.chrome { display: inline-block; margin: 0.5em 0; padding: 0.4em 1em; border-radius: 8px;
-             background: #00c853; color: #000; text-decoration: none; }
+  .chrome { display: inline-block; margin: 0.5em 0; padding: 0.4em 1em; border-radius: 8px;
+            background: #00c853; color: #000; text-decoration: none; border: 0;
+            font: inherit; font-weight: bold; }
+  #copied { display: block; color: #fff; }
 </style>
 </head>
 <body>
@@ -66,7 +68,9 @@
     phone, reset the autopilot first, parked and disengaged: the kill switch
     off and on 3 times within 5 seconds. That forgets the old phone.</small></p>
   <p id="nobt">This browser cannot use Bluetooth from a web page.<br>
-    Android: <a id="chrome" class="chrome" href="#">OPEN IN CHROME</a><br>
+    Android: <a id="chrome" class="chrome" href="#">OPEN IN CHROME</a>
+    or <button id="copy" type="button" class="chrome">COPY THE ADDRESS</button><br>
+    <span id="copied"></span>
     iPhone: open it in the Bluefy browser (App Store).</p>
   <button id="go" type="button">CONNECT</button>
   <div id="msg"></div>
@@ -98,6 +102,18 @@ if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catc
 // in Chrome. [Opus 5.5 Extra]
 document.getElementById("chrome").href = "intent://" + location.host + location.pathname +
   "#Intent;scheme=https;package=com.android.chrome;end";
+// Or copy the address, to paste into Chrome (Victor, 9 Dec: "have it
+// automatically copy when you push the connect button"). A copy needs a
+// tap, so it is done on CONNECT and on COPY, never on opening. [Opus 5.5 Extra]
+const HOME = location.origin + location.pathname;
+function copyAddress() {
+  const shown = document.getElementById("copied");
+  const done = () => { shown.textContent = "Address copied: open Chrome and paste it in the address bar."; };
+  const show = () => { shown.textContent = "Type in Chrome: " + HOME; };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(HOME).then(done, show);
+  else show();
+}
+document.getElementById("copy").addEventListener("click", copyAddress);
 function noBluetooth() {
   document.getElementById("nobt").style.display = "block";
   go.style.display = "none";
@@ -129,6 +145,7 @@ go.addEventListener("click", async () => {
     if (/disabled|not supported|not implemented|not allowed/i.test(m) ||
         (e && (e.name === "NotSupportedError" || e.name === "SecurityError"))) {
       noBluetooth();
+      copyAddress();
       return;
     }
     say("Bluetooth: " + m);
