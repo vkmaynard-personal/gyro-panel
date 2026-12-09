@@ -118,8 +118,20 @@ async function keeperReady() {
 go.addEventListener("click", async () => {
   try {
     dev = await navigator.bluetooth.requestDevice({filters: [{services: [SVC]}]});
-  } catch (e) {                         // the list was closed: nothing to do --
-    if (e && e.name !== "NotFoundError") noBluetooth();   // or Bluetooth turned off in this browser
+  } catch (e) {
+    // The list closed by the pilot: nothing to do. Brave (Victor, 9 Dec:
+    // "Connect button does not work in Brave Private") has the call but
+    // refuses it at once, as Chromium does with "Web Bluetooth API
+    // globally disabled" -- also a NotFoundError, so the message decides.
+    // Anything else is shown as it is. [Opus 5.5 Extra]
+    const m = String((e && e.message) || e);
+    if (/cancel/i.test(m)) return;
+    if (/disabled|not supported|not implemented|not allowed/i.test(m) ||
+        (e && (e.name === "NotSupportedError" || e.name === "SecurityError"))) {
+      noBluetooth();
+      return;
+    }
+    say("Bluetooth: " + m);
     return;
   }
   go.disabled = true;
