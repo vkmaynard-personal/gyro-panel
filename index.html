@@ -58,8 +58,14 @@
 <section>
   <h2><span class="n">2</span>The panel &ndash; last</h2>
   <ol>
+    <li id="nobt">This browser cannot use Bluetooth from a web page.<br>
+      <button id="copy" type="button" class="chrome">COPY THIS ADDRESS</button>
+      <span id="copied"></span>
+      Then open <b>Chrome</b> (Android) or <b>Bluefy &ndash; Web BLE Browser</b>
+      (iPhone, from the App Store), paste the copied address into its address
+      bar, and carry on there.</li>
     <li>A new phone: <b>TURN THE AUTOPILOT OFF AND ON</b>, wait 20 seconds.</li>
-    <li>Within 2 minutes: tap <b>CONNECT</b>, pick <b>GYRO-AP-PANEL</b>, tap <b>Pair</b>.</li>
+    <li>Within 3 minutes: tap <b>CONNECT</b>, pick <b>GYRO-AP-PANEL</b>, tap <b>Pair</b>.</li>
     <li>If Chrome says <i>&ldquo;Chrome needs permission to scan for nearby
       devices. Update permissions&rdquo;</i>: tap <b>Update permissions</b>, then
       <b>Allow</b>. If no list comes up, tap CONNECT again.</li>
@@ -67,17 +73,12 @@
   <p><small><b>One phone per autopilot.</b> To move the panel to a different
     phone, reset the autopilot first, parked and disengaged: the kill switch
     off and on 3 times within 5 seconds. That forgets the old phone.</small></p>
-  <p id="nobt">This browser cannot use Bluetooth from a web page.<br>
-    <button id="copy" type="button" class="chrome">COPY THIS ADDRESS</button>
-    <span id="copied"></span>
-    Then open <b>Chrome</b> (Android) or <b>Bluefy &ndash; Web BLE Browser</b>
-    (iPhone, from the App Store) and paste the copied address into its address bar.</p>
   <button id="go" type="button">CONNECT</button>
   <div id="msg"></div>
   <p id="after"><small>This page then turns into the panel and stays on the phone: it
     opens with no internet, and the autopilot keeps it up to date. After:
     Chrome's &#8942; menu &rarr; <b>Add to Home screen</b> (or <b>Install</b>) &rarr; <b>Create shortcut</b>.</small></p>
-  <p><small style="color:#555">Setup page 9 Dec 2026 E</small></p>
+  <p><small style="color:#555">Setup page 9 Dec 2026 G</small></p>
 </section>
 </main>
 <script>
@@ -113,9 +114,9 @@ function copyAddress() {
   else show();
 }
 document.getElementById("copy").addEventListener("click", copyAddress);
-function noBluetooth() {       // the note in CONNECT's place, in section 2 (Victor, 9 Dec)
+function noBluetooth() {       // the note under section 2's heading (Victor, 9 Dec)
   const n = document.getElementById("nobt");
-  n.style.display = "block";
+  n.style.display = "list-item";             // step 1 of section 2 (Victor, 9 Dec)
   n.scrollIntoView({block: "center"});
   go.style.display = "none";
   document.getElementById("after").style.display = "none";   // not true in this browser
