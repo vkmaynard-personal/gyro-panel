@@ -1,4 +1,4 @@
-// sw.js -- keeps the Autogyropilot phone panel on the phone (8 Dec 2026).
+// sw.js -- keeps the autopilot phone panel on the phone (8 Dec 2026).
 // The site serves only the loader (index.html), the font and the icon. The
 // loader gets the real panel from the autopilot over Bluetooth and puts it
 // here in place of itself; the panel then updates itself the same way.
