@@ -33,6 +33,8 @@
   #msg { min-height: 1.3em; color: #ffb400; font-weight: bold; }
   small { color: #9a9aa4; }
   #nobt { display: none; color: #ffb400; font-weight: bold; }
+  a.chrome { display: inline-block; margin: 0.5em 0; padding: 0.4em 1em; border-radius: 8px;
+             background: #00c853; color: #000; text-decoration: none; }
 </style>
 </head>
 <body>
@@ -56,12 +58,16 @@
   <ol>
     <li>A new phone: <b>TURN THE AUTOPILOT OFF AND ON</b>, wait 20 seconds.</li>
     <li>Within 2 minutes: tap <b>CONNECT</b>, pick <b>GYRO-AP-PANEL</b>, tap <b>Pair</b>.</li>
+    <li>If Chrome says <i>&ldquo;Chrome needs permission to scan for nearby
+      devices. Update permissions&rdquo;</i>: tap <b>Update permissions</b>, then
+      <b>Allow</b>. If no list comes up, tap CONNECT again.</li>
   </ol>
   <p><small><b>One phone per autopilot.</b> To move the panel to a different
     phone, reset the autopilot first, parked and disengaged: the kill switch
     off and on 3 times within 5 seconds. That forgets the old phone.</small></p>
   <p id="nobt">This browser cannot use Bluetooth from a web page.<br>
-    Android: open this page in Chrome.<br>iPhone: open it in the Bluefy browser (App Store).</p>
+    Android: <a id="chrome" class="chrome" href="#">OPEN IN CHROME</a><br>
+    iPhone: open it in the Bluefy browser (App Store).</p>
   <button id="go" type="button">CONNECT</button>
   <div id="msg"></div>
   <p><small>This page then turns into the panel and stays on the phone: it
@@ -87,10 +93,16 @@ let dev = null, touch = null, timer = 0, bad = 0, done = false;
 let want = 0, have = 0, parts = [], isPage = false;
 
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
-if (!navigator.bluetooth) {
+// A QR code opens the phone's default browser, which may not be Chrome
+// (Victor, 9 Dec: "I use Brave"). Android: this link opens the same page
+// in Chrome. [Opus 5.5 Extra]
+document.getElementById("chrome").href = "intent://" + location.host + location.pathname +
+  "#Intent;scheme=https;package=com.android.chrome;end";
+function noBluetooth() {
   document.getElementById("nobt").style.display = "block";
   go.style.display = "none";
 }
+if (!navigator.bluetooth) noBluetooth();
 
 // sw.js must be running to keep the panel, or the restart would come back
 // here. On a first visit it may still be starting (it fetches the font), so
@@ -106,7 +118,10 @@ async function keeperReady() {
 go.addEventListener("click", async () => {
   try {
     dev = await navigator.bluetooth.requestDevice({filters: [{services: [SVC]}]});
-  } catch (e) { return; }               // the list was closed: nothing to do
+  } catch (e) {                         // the list was closed: nothing to do --
+    if (e && e.name !== "NotFoundError") noBluetooth();   // or Bluetooth turned off in this browser
+    return;
+  }
   go.disabled = true;
   say("Connecting ...");
   dev.addEventListener("gattserverdisconnected", () => {
