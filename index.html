@@ -1,0 +1,174 @@
+<!doctype html>
+<!-- The Autogyropilot phone panel's loader (8 Dec 2026). Opened once from
+     the internet; it gets the real panel from the autopilot over Bluetooth,
+     keeps it on the phone (sw.js) and reloads into it. From then on the
+     panel opens with no internet and the autopilot updates it itself.
+     Copyright (c) 2026 Victor Maynard. All rights reserved. [Opus 5.5 Extra] -->
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#000000">
+<title>Autogyropilot</title>
+<link rel="icon" type="image/png" sizes="192x192" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<style>
+  html, body { margin: 0; background: #000; color: #e8e8ee; font: 18px sans-serif; }
+  main { max-width: 34em; margin: 0 auto; padding: 16px 6%; }
+  h1 { font-size: 26px; margin: 8px 0 2px; }
+  h2 { font-size: 17px; font-weight: normal; color: #9a9aa4; margin: 0 0 14px; }
+  ol { padding-left: 1.4em; line-height: 1.45; }
+  li { margin-bottom: 6px; }
+  button { display: block; width: 100%; margin: 18px 0 10px; padding: 16px; border: 0;
+           border-radius: 8px; background: #00e06a; color: #000; font: bold 24px sans-serif; }
+  button:disabled { background: #3a3a44; color: #9a9aa4; }
+  #msg { min-height: 2.6em; color: #ffb400; font-weight: bold; }
+  small { color: #9a9aa4; }
+  #nobt { display: none; color: #ffb400; font-weight: bold; }
+</style>
+</head>
+<body>
+<main>
+<h1>Autogyropilot panel</h1>
+<h2>First time on this phone</h2>
+<ol>
+  <li>On the ground, autopilot <b>disengaged</b>.</li>
+  <li>A new phone: <b>TURN THE AUTOPILOT OFF AND ON</b>.</li>
+  <li>Within 2 minutes: tap <b>CONNECT</b>, pick <b>GYRO-AP-PANEL</b>, tap <b>Pair</b>.</li>
+</ol>
+<p id="nobt">This browser cannot use Bluetooth from a web page.<br>
+  Android: open this page in Chrome.<br>iPhone: open it in the Bluefy browser (App Store).</p>
+<button id="go" type="button">CONNECT</button>
+<div id="msg"></div>
+<p><small>The panel then comes from the autopilot and stays on this phone:
+  it opens with no internet, and the autopilot keeps it up to date.
+  To put it on the home screen: Chrome's &#8942; menu, Add to Home screen.</small></p>
+</main>
+<script>
+"use strict";
+// The autopilot's Bluetooth panel service (src/hud/ble_panel.py on the Pi).
+const SVC = "6a1f0001-7c3b-4d2e-9e51-3f0c2a7b9d10";
+const FRAME_CH = "6a1f0002-7c3b-4d2e-9e51-3f0c2a7b9d10";   // notify: frames, pings, the page
+const TOUCH_CH = "6a1f0003-7c3b-4d2e-9e51-3f0c2a7b9d10";   // write: a 6 asks for the page
+const CACHE = "gyro-panel-1";           // sw.js's cache, and the panel's PAGE_CACHE
+const HERE = new URL("./", location.href).pathname;   // the panel goes where this page is
+const ASK_MS = 10000;                   // no answer this long: ask again
+const TRIES = 3;                        // a page that is not whole this many times: stop
+
+const go = document.getElementById("go");
+const msg = document.getElementById("msg");
+const say = t => { msg.textContent = t; };
+let dev = null, touch = null, timer = 0, bad = 0, done = false;
+let want = 0, have = 0, parts = [], isPage = false;
+
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+if (!navigator.bluetooth) {
+  document.getElementById("nobt").style.display = "block";
+  go.style.display = "none";
+}
+
+// sw.js must be running to keep the panel, or the restart would come back
+// here. On a first visit it may still be starting (it fetches the font), so
+// wait for it a little -- after the connect, not before: the device list
+// must open straight from the tap.
+async function keeperReady() {
+  if (!navigator.serviceWorker) return false;
+  for (let i = 0; i < 20 && !navigator.serviceWorker.controller; i++)
+    await new Promise(r => setTimeout(r, 250));
+  return !!navigator.serviceWorker.controller;
+}
+
+go.addEventListener("click", async () => {
+  try {
+    dev = await navigator.bluetooth.requestDevice({filters: [{services: [SVC]}]});
+  } catch (e) { return; }               // the list was closed: nothing to do
+  go.disabled = true;
+  say("Connecting ...");
+  dev.addEventListener("gattserverdisconnected", () => {
+    clearTimeout(timer);
+    if (!done) { say("Connection lost. Tap CONNECT again."); go.disabled = false; }
+  });
+  try {
+    const svc = await (await dev.gatt.connect()).getPrimaryService(SVC);
+    const frames = await svc.getCharacteristic(FRAME_CH);
+    touch = await svc.getCharacteristic(TOUCH_CH);
+    frames.addEventListener("characteristicvaluechanged", onPiece);
+    await frames.startNotifications();  // a new phone pairs here
+    if (!(await keeperReady())) {
+      done = true;
+      say("This browser cannot keep the panel on the phone. Reload this page and tap CONNECT again.");
+      dev.gatt.disconnect();
+      go.disabled = false;
+      return;
+    }
+    ask();
+  } catch (e) {
+    say("Could not connect. TURN THE AUTOPILOT OFF AND ON, then tap CONNECT within 2 minutes.");
+    go.disabled = false;
+  }
+});
+
+function ask() {
+  clearTimeout(timer);
+  if (!dev || !dev.gatt.connected) return;
+  const b = new Uint8Array(7);
+  b[0] = 6;                             // "send me the page"
+  touch.writeValueWithoutResponse(b).catch(() => {});
+  say("Getting the panel from the autopilot ...");
+  timer = setTimeout(ask, ASK_MS);
+}
+
+// Pieces as the panel's own: 1 a frame starts, 3 the page starts (each with
+// its squeezed length), 0 more of it, 2 a ping, 4 "not now".
+function onPiece(e) {
+  const d = e.target.value;
+  const v = new Uint8Array(d.buffer, d.byteOffset, d.byteLength);
+  if (!v.length || v[0] === 2) return;
+  if (v[0] === 4) {
+    say("The autopilot sends the panel only ON THE GROUND and DISENGAGED. Trying again ...");
+    clearTimeout(timer);
+    timer = setTimeout(ask, ASK_MS);
+    return;
+  }
+  if (v[0] === 1 || v[0] === 3) {
+    isPage = v[0] === 3;
+    want = new DataView(v.buffer, v.byteOffset, v.byteLength).getUint32(1, true);
+    parts = isPage ? [v.slice(5)] : [];
+    have = v.length - 5;
+  } else if (want) {
+    if (isPage) parts.push(v.slice(1));
+    have += v.length - 1;
+  }
+  if (want && have >= want) {
+    want = 0;
+    if (isPage) keep(parts);
+  }
+}
+
+async function keep(p) {
+  clearTimeout(timer);
+  say("Checking the panel ...");
+  try {
+    const stream = new Blob(p).stream().pipeThrough(new DecompressionStream("deflate"));
+    const t = await new Response(stream).text();   // zlib's own check covers the bytes
+    if (!/const PAGE_VERSION = "[0-9a-f]{8}";/.test(t) || !t.trimEnd().endsWith("</html>"))
+      throw new Error("not the panel");
+    const cache = await caches.open(CACHE);
+    await cache.put(HERE, new Response(t, {headers: {"Content-Type": "text/html; charset=utf-8"}}));
+    done = true;
+    say("Panel kept on this phone. Starting it ...");
+    dev.gatt.disconnect();
+    setTimeout(() => location.replace(HERE), 800);
+  } catch (e) {
+    if (++bad >= TRIES) {
+      say("The panel did not arrive whole " + TRIES + " times. Close this page and try again later.");
+      dev.gatt.disconnect();
+      return;
+    }
+    say("The panel did not arrive whole. Trying again ...");
+    timer = setTimeout(ask, 2000);
+  }
+}
+</script>
+</body>
+</html>
