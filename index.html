@@ -68,10 +68,10 @@
     phone, reset the autopilot first, parked and disengaged: the kill switch
     off and on 3 times within 5 seconds. That forgets the old phone.</small></p>
   <p id="nobt">This browser cannot use Bluetooth from a web page.<br>
-    Android: <a id="chrome" class="chrome" href="#">OPEN IN CHROME</a>
-    or <button id="copy" type="button" class="chrome">COPY THE ADDRESS</button><br>
+    <button id="copy" type="button" class="chrome">COPY THIS ADDRESS</button>
     <span id="copied"></span>
-    iPhone: open it in the Bluefy browser (App Store).</p>
+    Then open <b>Chrome</b> (Android) or <b>Bluefy &ndash; Web BLE Browser</b>
+    (iPhone, from the App Store) and paste the copied address into its address bar.</p>
   <button id="go" type="button">CONNECT</button>
   <div id="msg"></div>
   <p><small>This page then turns into the panel and stays on the phone: it
@@ -98,17 +98,15 @@ let want = 0, have = 0, parts = [], isPage = false;
 
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 // A QR code opens the phone's default browser, which may not be Chrome
-// (Victor, 9 Dec: "I use Brave"). Android: this link opens the same page
-// in Chrome. [Opus 5.5 Extra]
-document.getElementById("chrome").href = "intent://" + location.host + location.pathname +
-  "#Intent;scheme=https;package=com.android.chrome;end";
+// (Victor, 9 Dec: "I use Brave"): copy this page's address to paste into
+// Chrome (Victor: a copy button on top, then the words). [Opus 5.5 Extra]
 // Or copy the address, to paste into Chrome (Victor, 9 Dec: "have it
 // automatically copy when you push the connect button"). A copy needs a
 // tap, so it is done on CONNECT and on COPY, never on opening. [Opus 5.5 Extra]
 const HOME = location.origin + location.pathname;
 function copyAddress() {
   const shown = document.getElementById("copied");
-  const done = () => { shown.textContent = "Address copied: open Chrome and paste it in the address bar."; };
+  const done = () => { shown.textContent = "Address copied."; };
   const show = () => { shown.textContent = "Type in Chrome: " + HOME; };
   if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(HOME).then(done, show);
   else show();
