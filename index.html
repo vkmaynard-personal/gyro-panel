@@ -64,21 +64,23 @@
       Then open <b>Chrome</b> (Android) or <b>Bluefy &ndash; Web BLE Browser</b>
       (iPhone, from the App Store), paste the copied address into its address
       bar, and carry on there.</li>
-    <li>A new phone: <b>TURN THE AUTOPILOT OFF AND ON</b>, wait 20 seconds.</li>
+    <li>Parked and disengaged, open pairing:<br>
+      &bull; No phone has this autopilot yet: <b>TURN THE AUTOPILOT OFF AND ON</b>, wait 20 seconds.<br>
+      &bull; Another phone has it: flip the <b>KILL SWITCH OFF AND ON 3 TIMES</b>
+      within 5 seconds. That forgets the other phone.</li>
     <li>Within 3 minutes: tap <b>CONNECT</b>, pick <b>GYRO-AP-PANEL</b>, tap <b>Pair</b>.</li>
     <li>If Chrome says <i>&ldquo;Chrome needs permission to scan for nearby
       devices. Update permissions&rdquo;</i>: tap <b>Update permissions</b>, then
       <b>Allow</b>. If no list comes up, tap CONNECT again.</li>
   </ol>
-  <p><small><b>One phone per autopilot.</b> To move the panel to a different
-    phone, reset the autopilot first, parked and disengaged: the kill switch
-    off and on 3 times within 5 seconds. That forgets the old phone.</small></p>
+  <p><small><b>One phone per autopilot.</b> Any other phone is refused until
+    the kill switch reset above.</small></p>
   <button id="go" type="button">CONNECT</button>
   <div id="msg"></div>
   <p id="after"><small>This page then turns into the panel and stays on the phone: it
     opens with no internet, and the autopilot keeps it up to date. After:
     Chrome's &#8942; menu &rarr; <b>Add to Home screen</b> (or <b>Install</b>) &rarr; <b>Create shortcut</b>.</small></p>
-  <p><small style="color:#555">Setup page 9 Dec 2026 G</small></p>
+  <p><small style="color:#555">Setup page 14 Dec 2026 H</small></p>
 </section>
 </main>
 <script>
@@ -185,7 +187,7 @@ go.addEventListener("click", async () => {
     ask();
   } catch (e) {
     say("Could not connect. TURN THE AUTOPILOT OFF AND ON, wait 20 seconds, then tap CONNECT. " +
-        "If another phone has this autopilot, reset it first (above).");
+        "If another phone has this autopilot: the kill switch off and on 3 times instead (above).");
     go.disabled = false;
   }
 });
