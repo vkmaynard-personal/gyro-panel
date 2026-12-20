@@ -7,13 +7,21 @@
      keeps it on the phone (sw.js) and reloads into it. From then on the
      panel opens with no internet and the autopilot updates it itself. The
      NAV PIN is on the box label, not here (Victor: "PIN on the box label").
+     20 Dec (Victor: "get this down to specific steps instead of a hodgepodge
+     of try this, try that"; "ask if the pilot is using iFly on Android";
+     "we need the internet for the initial page ... setting it up at your
+     house"): one step on the screen at a time, each with one action. The
+     first screen asks about iFly on Android: YES gives the three NAV LINK
+     steps, done on that Android (often a tablet, not the panel phone);
+     then the three PANEL steps. Android only for now (Victor: "Build
+     Android half"); an iPhone gets one screen saying so.
      Copyright (c) 2026 Victor Maynard. All rights reserved. [Opus 5.5 Extra] -->
 <html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#000000">
-<title>Autopilot setup</title>
+<title>Autopilot</title>
 <link rel="icon" type="image/png" sizes="192x192" href="icon.png">
 <link rel="apple-touch-icon" href="icon.png">
 <style>
@@ -21,67 +29,104 @@
   main { max-width: 34em; margin: 0 auto; padding: 14px 5%; }
   h1 { font-size: 26px; margin: 8px 0 4px; }
   .sub { color: #9a9aa4; margin-bottom: 14px; }
-  section { border: 1px solid #3a3a44; border-radius: 8px; padding: 4px 14px 10px; margin: 12px 0; }
-  h2 { font-size: 21px; margin: 12px 0 6px; }
-  .n { display: inline-block; width: 1.5em; height: 1.5em; line-height: 1.5em; margin-right: 8px;
-       border-radius: 50%; background: #e8e8ee; color: #000; text-align: center; font-size: 17px; }
-  ol { padding-left: 1.4em; line-height: 1.45; margin: 6px 0; }
-  li { margin-bottom: 6px; }
+  .step { display: none; border: 1px solid #3a3a44; border-radius: 8px; padding: 6px 14px 4px; margin: 12px 0; }
+  .step.on { display: block; }
+  .tag { color: #9a9aa4; font-weight: bold; font-size: 15px; margin: 8px 0 4px; }
+  .do { font-size: 22px; line-height: 1.4; margin: 6px 0; }
+  .do b { white-space: nowrap; }          /* GYRO-AP-NAV never split at a hyphen */
   button { display: block; width: 100%; margin: 14px 0 10px; padding: 16px; border: 0;
            border-radius: 8px; background: #00e06a; color: #000; font: bold 24px sans-serif; }
+  button.alt { background: #e8e8ee; }
   button:disabled { background: #3a3a44; color: #9a9aa4; }
-  #msg { min-height: 1.3em; color: #ffb400; font-weight: bold; }
+  button.back { display: none; width: auto; margin: 4px 0; padding: 8px 0; background: none;
+                color: #9a9aa4; font: 18px sans-serif; }
+  #msg { min-height: 1.3em; color: #ffb400; font-weight: bold; font-size: 20px; }
   small { color: #9a9aa4; }
-  #nobt { display: none; color: #ffb400; font-weight: bold; }
-  .chrome { display: inline-block; margin: 0.5em 0; padding: 0.4em 1em; border-radius: 8px;
-            background: #00c853; color: #000; text-decoration: none; border: 0;
-            font: inherit; font-weight: bold; }
-  #copied { display: block; color: #fff; }
+  #copied { display: block; color: #fff; margin-bottom: 8px; }
 </style>
 </head>
 <body>
 <main>
 <h1>Autopilot setup</h1>
-<div class="sub">Once for each phone. On the ground, autopilot <b>disengaged</b>.</div>
+<div class="sub">On the ground, autopilot disengaged.</div>
 
-<section>
-  <h2><span class="n">1</span>iFly GPS NAV link</h2>
-  <ol>
-    <li>Phone Settings &rarr; Bluetooth &rarr; pair <b>GYRO-AP-NAV</b>.
-      PIN: on the label on the autopilot box.</li>
-    <li>In iFly GPS: Bluetooth RS232 &rarr; <b>GYRO-AP-NAV</b>, sentences
-      <b>RMC, GGA and APB</b>.</li>
-    <li>Settings &rarr; Apps &rarr; iFly GPS &rarr; Battery &rarr; <b>Unrestricted</b>.</li>
-  </ol>
+<section class="step" id="s-start">
+  <div class="tag">FIRST</div>
+  <p class="do">Do you run iFly on an Android phone or tablet?</p>
+  <button type="button" data-go="s-nav1">YES</button>
+  <button type="button" data-go="s-p1" class="alt">NO</button>
 </section>
 
-<section>
-  <h2><span class="n">2</span>The panel &ndash; last</h2>
-  <ol>
-    <li id="nobt">This browser cannot use Bluetooth from a web page.<br>
-      <button id="copy" type="button" class="chrome">COPY THIS ADDRESS</button>
-      <span id="copied"></span>
-      Then open <b>Chrome</b> (Android) or <b>Bluefy &ndash; Web BLE Browser</b>
-      (iPhone, from the App Store), paste the copied address into its address
-      bar, and carry on there.</li>
-    <li>Parked and disengaged, open pairing:<br>
-      &bull; No phone has this autopilot yet: <b>TURN THE AUTOPILOT OFF AND ON</b>, wait 20 seconds.<br>
-      &bull; Another phone has it: flip the <b>KILL SWITCH OFF AND ON 3 TIMES</b>
-      within 5 seconds. That forgets the other phone.</li>
-    <li>Within 3 minutes: tap <b>CONNECT</b>, pick <b>GYRO-AP-PANEL</b>, tap <b>Pair</b>.</li>
-    <li>If Chrome says <i>&ldquo;Chrome needs permission to scan for nearby
-      devices. Update permissions&rdquo;</i>: tap <b>Update permissions</b>, then
-      <b>Allow</b>. If no list comes up, tap CONNECT again.</li>
-  </ol>
-  <p><small><b>One phone per autopilot.</b> Any other phone is refused until
-    the kill switch reset above.</small></p>
+<section class="step" id="s-nav1">
+  <div class="tag">NAV LINK 1 OF 3 &ndash; on the Android that runs iFly</div>
+  <p class="do">Autopilot on. Settings &rarr; Bluetooth &rarr; pair <b>GYRO-AP-NAV</b>.
+    PIN: on the label on the autopilot box.</p>
+  <button type="button" data-go="s-nav2">DONE</button>
+</section>
+
+<section class="step" id="s-nav2">
+  <div class="tag">NAV LINK 2 OF 3</div>
+  <p class="do">In iFly GPS: Bluetooth RS232 &rarr; <b>GYRO-AP-NAV</b>, sentences
+    <b>RMC, GGA and APB</b>.</p>
+  <button type="button" data-go="s-nav3">DONE</button>
+</section>
+
+<section class="step" id="s-nav3">
+  <div class="tag">NAV LINK 3 OF 3</div>
+  <p class="do">Settings &rarr; Apps &rarr; iFly GPS &rarr; Battery &rarr; <b>Unrestricted</b>.</p>
+  <button type="button" data-go="s-navdone">DONE</button>
+</section>
+
+<section class="step" id="s-navdone">
+  <div class="tag">NAV LINK DONE</div>
+  <p class="do">Will you fly the autopilot panel on this device too?</p>
+  <button type="button" data-go="s-p1">YES</button>
+  <button type="button" data-go="s-end" class="alt">NO</button>
+</section>
+
+<section class="step" id="s-end">
+  <div class="tag">FINISHED ON THIS DEVICE</div>
+  <p class="do">Now scan the label's code with the phone you will fly the panel with.</p>
+</section>
+
+<section class="step" id="s-p1">
+  <div class="tag">PANEL 1 OF 3</div>
+  <p class="do">Chrome's &#8942; menu &rarr; <b>Add to Home screen</b> (or <b>Install</b>)
+    &rarr; <b>Create shortcut</b>.</p>
+  <button type="button" data-go="s-p2">DONE</button>
+</section>
+
+<section class="step" id="s-p2">
+  <div class="tag">PANEL 2 OF 3</div>
+  <p class="do">Turn the autopilot <b>off and on</b>. Wait 20 seconds.</p>
+  <button type="button" data-go="s-p3">DONE</button>
+</section>
+
+<section class="step" id="s-p3">
+  <div class="tag">PANEL 3 OF 3</div>
+  <p class="do">Tap <b>CONNECT</b>, pick <b>GYRO-AP-PANEL</b>, tap <b>Pair</b>.</p>
   <button id="go" type="button">CONNECT</button>
   <div id="msg"></div>
-  <p id="after"><small>This page then turns into the panel and stays on the phone: it
-    opens with no internet, and the autopilot keeps it up to date. After:
-    Chrome's &#8942; menu &rarr; <b>Add to Home screen</b> (or <b>Install</b>) &rarr; <b>Create shortcut</b>.</small></p>
-  <p><small style="color:#555">Setup page 14 Dec 2026 H</small></p>
+  <p><small>If Chrome asks to scan for nearby devices: <b>Update permissions</b> &rarr;
+    <b>Allow</b>. This page then becomes the panel and stays on the phone.</small></p>
 </section>
+
+<section class="step" id="s-nobt">
+  <div class="tag">OPEN IN CHROME</div>
+  <p class="do">This browser cannot connect to the autopilot. Copy this page's address
+    and open it in <b>Chrome</b>.</p>
+  <button id="copy" type="button">COPY THIS ADDRESS</button>
+  <span id="copied"></span>
+</section>
+
+<section class="step" id="s-iphone">
+  <div class="tag">ANDROID ONLY FOR NOW</div>
+  <p class="do">This autopilot is set up from Android phones and tablets. An iPhone
+    cannot be used yet.</p>
+</section>
+
+<button id="back" type="button" class="back">&larr; BACK</button>
+<p><small style="color:#555">Setup page 20 Dec 2026 I</small></p>
 </main>
 <script>
 "use strict";
@@ -97,10 +142,35 @@ const TRIES = 3;                        // a page that is not whole this many ti
 const go = document.getElementById("go");
 const msg = document.getElementById("msg");
 const say = t => { msg.textContent = t; };
-let dev = null, touch = null, timer = 0, bad = 0, done = false;
+let dev = null, touch = null, timer = 0, bad = 0, done = false, fails = 0;
 let want = 0, have = 0, parts = [], isPage = false;
 
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+
+// One step on the screen at a time (20 Dec). BACK goes to the one before.
+const back = document.getElementById("back");
+const seen = [];
+let cur = "";
+function show(id) {
+  if (cur) seen.push(cur);
+  showOnly(id);
+}
+function showOnly(id) {
+  for (const s of document.querySelectorAll(".step")) s.classList.toggle("on", s.id === id);
+  cur = id;
+  back.style.display = seen.length ? "block" : "none";
+  window.scrollTo(0, 0);
+}
+back.addEventListener("click", () => { if (seen.length) showOnly(seen.pop()); });
+const hasBluetooth = () => !!navigator.bluetooth && !navigator.brave;
+for (const b of document.querySelectorAll("[data-go]")) {
+  b.addEventListener("click", () => {
+    const to = b.dataset.go;
+    show(to === "s-p1" && !hasBluetooth() ? "s-nobt" : to);   // the panel needs Chrome
+  });
+}
+// An iPhone or iPad (iPadOS says Macintosh, with touch): Android only for now.
+const isApple = (ua, touch) => /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && touch > 1);
 // A QR code opens the phone's default browser, which may not be Chrome
 // (Victor, 9 Dec: "I use Brave"): copy this page's address to paste into
 // Chrome (Victor: a copy button on top, then the words). [Opus 5.5 Extra]
@@ -116,16 +186,10 @@ function copyAddress() {
   else show();
 }
 document.getElementById("copy").addEventListener("click", copyAddress);
-function noBluetooth() {       // the note under section 2's heading (Victor, 9 Dec)
-  const n = document.getElementById("nobt");
-  n.style.display = "list-item";             // step 1 of section 2 (Victor, 9 Dec)
-  n.scrollIntoView({block: "center"});
-  go.style.display = "none";
-  document.getElementById("after").style.display = "none";   // not true in this browser
+function noBluetooth() {       // this browser cannot: Chrome, with the address copied
+  show("s-nobt");
 }
-// Brave has the Bluetooth call but never shows the device list (Victor,
-// 9 Dec: "nothing happens", even with its data cleared): the note at once.
-if (!navigator.bluetooth || navigator.brave) noBluetooth();
+showOnly(isApple(navigator.userAgent, navigator.maxTouchPoints || 0) ? "s-iphone" : "s-start");
 
 // sw.js must be running to keep the panel, or the restart would come back
 // here. On a first visit it may still be starting (it fetches the font), so
@@ -186,8 +250,13 @@ go.addEventListener("click", async () => {
     }
     ask();
   } catch (e) {
-    say("Could not connect. TURN THE AUTOPILOT OFF AND ON, wait 20 seconds, then tap CONNECT. " +
-        "If another phone has this autopilot: the kill switch off and on 3 times instead (above).");
+    // One instruction at a time (20 Dec): first the pairing window again;
+    // a second refusal means another phone has this autopilot.
+    if (++fails === 1)
+      say("Not connected. Turn the autopilot off and on, wait 20 seconds, then tap CONNECT again.");
+    else
+      say("Not connected: another phone has this autopilot. Parked: flip the kill switch off and on " +
+          "3 times within 5 seconds, then tap CONNECT.");
     go.disabled = false;
   }
 });
