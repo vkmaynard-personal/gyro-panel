@@ -13,8 +13,8 @@
      house"): one step on the screen at a time, each with one action. The
      first screen asks about iFly on Android: YES gives the three NAV LINK
      steps, done on that Android (often a tablet, not the panel phone);
-     then the three PANEL steps. Android only for now (Victor: "Build
-     Android half"); an iPhone gets one screen saying so.
+     then the three PANEL steps (Victor: "Build Android half"). An iPhone
+     gets its own five steps to the WiFi panel (20 Dec, "Build it").
      Copyright (c) 2026 Victor Maynard. All rights reserved. [Opus 5.5 Extra] -->
 <html>
 <head>
@@ -119,14 +119,46 @@
   <span id="copied"></span>
 </section>
 
-<section class="step" id="s-iphone">
-  <div class="tag">ANDROID ONLY FOR NOW</div>
-  <p class="do">This autopilot is set up from Android phones and tablets. An iPhone
-    cannot be used yet.</p>
+<section class="step" id="s-i1">
+  <div class="tag">iPHONE 1 OF 5</div>
+  <p class="do">The panel comes over the autopilot's own WiFi. Autopilot <b>on</b>, parked.
+    Keep this page open.</p>
+  <button type="button" data-go="s-i2">NEXT</button>
+</section>
+
+<section class="step" id="s-i2">
+  <div class="tag">iPHONE 2 OF 5 &ndash; the Stratux</div>
+  <p class="do">Has this iPhone used the Stratux WiFi? Settings &rarr; Wi-Fi &rarr; &#9432;
+    next to the Stratux &rarr; <b>Auto-Join</b> off.</p>
+  <p><small>No Stratux: tap DONE.</small></p>
+  <button type="button" data-go="s-i3">DONE</button>
+</section>
+
+<section class="step" id="s-i3">
+  <div class="tag">iPHONE 3 OF 5</div>
+  <p class="do">Kill switch <b>off and on 3 times</b> within 5 seconds. The autopilot's
+    WiFi is then on for 5 minutes.</p>
+  <button type="button" data-go="s-i4">DONE</button>
+</section>
+
+<section class="step" id="s-i4">
+  <div class="tag">iPHONE 4 OF 5</div>
+  <p class="do">Settings &rarr; Wi-Fi &rarr; <b>GYRO-AUTOPILOT</b>. Password: on the label
+    on the autopilot box. Then come back here.</p>
+  <button type="button" data-go="s-i5">DONE</button>
+</section>
+
+<section class="step" id="s-i5">
+  <div class="tag">iPHONE 5 OF 5</div>
+  <p class="do">Tap <b>OPEN PANEL</b>. It pairs by itself; agree to the risks.</p>
+  <button id="openpanel" type="button">OPEN PANEL</button>
+  <p><small>Leave the panel open in Safari. Each flight: autopilot on, then Safari.<br>
+    iFly on an Android? Once the panel is up, scan the label's code with that Android,
+    for the NAV link.</small></p>
 </section>
 
 <button id="back" type="button" class="back">&larr; BACK</button>
-<p><small style="color:#555">Setup page 20 Dec 2026 I</small></p>
+<p><small style="color:#555">Setup page 20 Dec 2026 J</small></p>
 </main>
 <script>
 "use strict";
@@ -169,8 +201,14 @@ for (const b of document.querySelectorAll("[data-go]")) {
     show(to === "s-p1" && !hasBluetooth() ? "s-nobt" : to);   // the panel needs Chrome
   });
 }
-// An iPhone or iPad (iPadOS says Macintosh, with touch): Android only for now.
+// An iPhone or iPad (iPadOS says Macintosh, with touch): the WiFi panel
+// (20 Dec, Victor: "Build it"). No Web Bluetooth there, so its panel is the
+// autopilot's own page on the autopilot's WiFi, opened in Safari. The
+// kill-switch reset comes first, before iFly's Android pairs NAV, because
+// the reset also forgets the NAV pairing. [Opus 5.5 Extra]
 const isApple = (ua, touch) => /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && touch > 1);
+const WIFI_PANEL = "http://10.42.0.1:8080/";   // the setup WiFi's address (setup_mode.sh)
+document.getElementById("openpanel").addEventListener("click", () => { location.href = WIFI_PANEL; });
 // A QR code opens the phone's default browser, which may not be Chrome
 // (Victor, 9 Dec: "I use Brave"): copy this page's address to paste into
 // Chrome (Victor: a copy button on top, then the words). [Opus 5.5 Extra]
@@ -189,7 +227,7 @@ document.getElementById("copy").addEventListener("click", copyAddress);
 function noBluetooth() {       // this browser cannot: Chrome, with the address copied
   show("s-nobt");
 }
-showOnly(isApple(navigator.userAgent, navigator.maxTouchPoints || 0) ? "s-iphone" : "s-start");
+showOnly(isApple(navigator.userAgent, navigator.maxTouchPoints || 0) ? "s-i1" : "s-start");
 
 // sw.js must be running to keep the panel, or the restart would come back
 // here. On a first visit it may still be starting (it fetches the font), so
